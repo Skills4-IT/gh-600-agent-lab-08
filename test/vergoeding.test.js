@@ -11,6 +11,21 @@ test('nul kilometer geeft geen vergoeding', () => {
   assert.equal(vergoedeKilometers(0), 0);
 });
 
+for (const [kilometers, vergoed, bedrag] of [
+  [1, 1, 0.23],
+  [10, 10, 2.30],
+  [149, 149, 34.27],
+  [150, 150, 34.50],
+  [151, 150, 34.50],
+]) {
+  test(`${kilometers} kilometer wordt correct vergoed`, () => {
+    const resultaat = berekenVergoeding({ categorie: 'kilometers', kilometers });
+    assert.equal(resultaat.uitTeKeren, bedrag);
+    assert.equal(resultaat.opbouw.vergoedeKilometers, vergoed);
+    assert.equal(vergoedeKilometers(kilometers), vergoed);
+  });
+}
+
 test('maximaal 150 kilometer per declaratie', () => {
   assert.equal(vergoedeKilometers(200), 150);
 });
