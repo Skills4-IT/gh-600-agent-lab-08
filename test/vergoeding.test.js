@@ -45,6 +45,36 @@ test('maaltijd boven het maximum wordt afgetopt, ov niet', () => {
   assert.equal(berekenVergoeding({ categorie: 'ov', bedrag: 45 }).uitTeKeren, 45);
 });
 
+test('vergoeding van precies 250 euro wordt goedgekeurd door de teamleider', () => {
+  const resultaat = berekenVergoeding({ categorie: 'ov', bedrag: 250 });
+  assert.equal(resultaat.uitTeKeren, 250);
+  assert.equal(resultaat.opbouw.goedkeuring, 'teamleider');
+});
+
+test('vergoeding boven 250 euro wordt goedgekeurd door de manager', () => {
+  const resultaat = berekenVergoeding({ categorie: 'ov', bedrag: 250.01 });
+  assert.equal(resultaat.uitTeKeren, 250.01);
+  assert.equal(resultaat.opbouw.goedkeuring, 'manager');
+});
+
+test('goedkeuring van hoteldeclaratie volgt het afgetopte bedrag', () => {
+  const resultaat = berekenVergoeding({ categorie: 'hotel', bedrag: 300 });
+  assert.equal(resultaat.uitTeKeren, 250);
+  assert.equal(resultaat.opbouw.goedkeuring, 'teamleider');
+});
+
+test('opleiding van 1000 euro wordt goedgekeurd door de manager', () => {
+  const resultaat = berekenVergoeding({ categorie: 'opleiding', bedrag: 1000 });
+  assert.equal(resultaat.uitTeKeren, 1000);
+  assert.equal(resultaat.opbouw.goedkeuring, 'manager');
+});
+
+test('kilometerdeclaratie wordt goedgekeurd door de teamleider', () => {
+  const resultaat = berekenVergoeding({ categorie: 'kilometers', kilometers: 200 });
+  assert.equal(resultaat.uitTeKeren, 34.5);
+  assert.equal(resultaat.opbouw.goedkeuring, 'teamleider');
+});
+
 test('onbekende categorie wordt geweigerd', () => {
   assert.throws(() => berekenVergoeding({ categorie: 'cadeau', bedrag: 20 }), VergoedingFout);
 });
